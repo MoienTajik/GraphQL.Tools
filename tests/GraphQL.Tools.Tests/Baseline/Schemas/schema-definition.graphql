@@ -1,0 +1,29 @@
+schema {
+  query: RootQuery
+  mutation: RootMutation
+  subscription: RootSubscription
+}
+
+type RootQuery {
+  item(id: ID!): Item
+  items: [Item!]!
+}
+
+type RootMutation {
+  rename(id: ID!, name: String!): Item!
+}
+
+type RootSubscription {
+  itemChanged(id: ID): Item!
+}
+
+type Item {
+  id: ID!
+  name: String!
+  status: Status!
+}
+
+enum Status {
+  ACTIVE
+  ARCHIVED
+}

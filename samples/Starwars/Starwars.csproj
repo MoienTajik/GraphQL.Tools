@@ -1,17 +1,27 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Inside this repository the generator is referenced as a project; the NuGet package imports these files for you. -->
+  <Import Project="../../src/GraphQL.Tools/build/GraphQL.Tools.props" />
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net5.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+
+    <!-- Optional: writes the generated file to obj/Generated so you can read it. -->
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
     <CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)Generated</CompilerGeneratedFilesOutputPath>
   </PropertyGroup>
 
   <ItemGroup>
-    <GraphQL Include="$(ProjectDir)Sample.gql" Visitors="Class, Interface, Enum, Union, Argument" AdditionalNamespaces="System" />
+    <GraphQL Include="Sample.gql" Visitors="Class, Interface, Enum, Union, Argument" AdditionalNamespaces="System" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="GraphQL.Tools" Version="1.0.3" />
+    <!-- In your own project use: <PackageReference Include="GraphQL.Tools" Version="2.0.0" /> -->
+    <ProjectReference Include="../../src/GraphQL.Tools/GraphQL.Tools.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
+
+  <Import Project="../../src/GraphQL.Tools/build/GraphQL.Tools.targets" />
+
 </Project>

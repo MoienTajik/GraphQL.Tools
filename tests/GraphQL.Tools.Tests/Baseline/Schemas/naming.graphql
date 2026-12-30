@@ -1,0 +1,24 @@
+type lowerType {
+  first_name: String!
+  _hidden: Int
+  AlreadyPascal: Boolean!
+  camelCase: lowerType
+  x: Int!
+  URL: String
+}
+
+type otherType {
+  value: Int!
+}
+
+union lowerUnion = lowerType | otherType
+
+enum lowerEnum {
+  first
+  second_value
+  THIRD
+}
+
+type Query {
+  find_by(first_name: String!, maxCount: Int): lowerUnion
+}

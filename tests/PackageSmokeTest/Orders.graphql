@@ -1,0 +1,20 @@
+type Order {
+  id: ID!
+  lines: [OrderLine!]!
+  status: OrderStatus!
+  note: String
+}
+
+type OrderLine {
+  sku: String!
+  quantity: Int!
+}
+
+enum OrderStatus {
+  OPEN
+  SHIPPED
+}
+
+type Mutation {
+  cancelOrder(id: ID!, reason: String): Order
+}

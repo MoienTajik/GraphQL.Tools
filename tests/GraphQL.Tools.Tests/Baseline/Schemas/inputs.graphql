@@ -1,0 +1,16 @@
+input UserInput {
+  name: String!
+  age: Int
+  tags: [String!]
+}
+
+type User {
+  id: ID!
+  name: String!
+}
+
+type Mutation {
+  createUser(input: UserInput!, notify: Boolean = true): User!
+  deleteUsers(ids: [ID!]!, reason: String): Int!
+  ping: Boolean!
+}

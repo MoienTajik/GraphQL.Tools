@@ -1,0 +1,15 @@
+type Query {
+  first: Int!
+}
+
+type Product {
+  id: ID!
+}
+
+extend type Query {
+  second(limit: Int): [Product!]!
+}
+
+extend type Product {
+  name: String!
+}

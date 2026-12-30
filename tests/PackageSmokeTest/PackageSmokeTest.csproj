@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Targets the runtime of whichever SDK builds it: net10.0 on the .NET 10 SDK, net11.0 on the .NET 11 SDK. -->
+    <TargetFramework>net$(BundledNETCoreAppTargetFrameworkVersion)</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GraphQLToolsVersion Condition="'$(GraphQLToolsVersion)' == ''">2.0.0</GraphQLToolsVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="GraphQL.Tools" Version="$(GraphQLToolsVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- An absolute path with explicit visitors, as documented since 1.x. -->
+    <GraphQL Include="$(ProjectDir)../../samples/Starwars/Sample.gql" Visitors="Class, Interface, Enum, Union, Argument" AdditionalNamespaces="System" />
+
+    <!-- A relative path with default visitors. -->
+    <GraphQL Include="Orders.graphql" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,18 @@
+## Class
+class Mutation
+  public User CreateUser { get; set; }
+  public int DeleteUsers { get; set; }
+  public bool Ping { get; set; }
+class User
+  public Guid Id { get; set; }
+  public string Name { get; set; }
+## Interface
+## Enum
+## Union
+## Argument
+class Mutation_CreateUser_Arguments
+  public UserInput Input { get; set; }
+  public bool? Notify { get; set; }
+class Mutation_DeleteUsers_Arguments
+  public Guid[] Ids { get; set; }
+  public string? Reason { get; set; }

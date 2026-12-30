@@ -1,0 +1,28 @@
+<Project>
+
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <!-- Generator -->
+  <ItemGroup>
+    <!-- The Roslyn version is the minimum compiler the package supports: 5.0.0 ships with the .NET 10 SDK. -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.13.0" />
+    <PackageVersion Include="GraphQL-Parser" Version="9.5.1" />
+    <PackageVersion Include="PolySharp" Version="1.17.1" />
+  </ItemGroup>
+
+  <!-- Tests -->
+  <ItemGroup>
+    <PackageVersion Include="NUnit" Version="5.0.0" />
+    <PackageVersion Include="NUnit3TestAdapter" Version="6.4.0" />
+    <PackageVersion Include="NUnit.Analyzers" Version="4.16.0" />
+    <!-- 7.x is the last Apache-2.0 licensed line of FluentAssertions. -->
+    <PackageVersion Include="FluentAssertions" Version="7.2.2" />
+    <PackageVersion Include="Moq" Version="4.21.0" />
+    <PackageVersion Include="AutoFixture" Version="4.18.1" />
+  </ItemGroup>
+
+</Project>

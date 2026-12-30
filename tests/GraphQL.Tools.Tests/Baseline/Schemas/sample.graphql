@@ -1,0 +1,58 @@
+type Query {
+    getSimple(name: String!): Simple!
+    
+    simple: Simple!
+    simples: [Simple]!
+    nullableSimples: [Simple!]
+
+    identity: Identity!
+}
+
+# -----------------------------------------------------------
+
+type Simple {
+    bool: Boolean!
+    int32: Int!
+    float: Float!
+    double: Float!
+    string: String!
+}
+
+# -----------------------------------------------------------
+
+union Identity = EmailIdentity | PhoneNumberIdentity
+
+type EmailIdentity {
+    value: String!
+}
+
+type PhoneNumberIdentity {
+    value: Float!
+}
+
+# -----------------------------------------------------------
+
+enum Color {
+  RED
+  GREEN
+  BLUE
+}
+
+# -----------------------------------------------------------
+
+interface Character {
+  id: Int!
+  name: String!
+}
+
+type Human implements Character {
+  id: Int!
+  name: String!
+  totalCredits: Int
+}
+ 
+type Droid implements Character {
+  id: Int!
+  name: String!
+  primaryFunction: String
+}

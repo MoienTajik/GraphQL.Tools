@@ -1,0 +1,8 @@
+<Project>
+
+  <!-- Hands every GraphQL item to the compiler so the generator can read it. -->
+  <ItemGroup>
+    <AdditionalFiles Include="@(GraphQL)" SourceItemType="GraphQL" />
+  </ItemGroup>
+
+</Project>

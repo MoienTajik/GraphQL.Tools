@@ -1,0 +1,24 @@
+## Class
+class Query
+  public lowerUnion? Find_by { get; set; }
+class lowerType
+  public string First_name { get; set; }
+  public int? _hidden { get; set; }
+  public bool AlreadyPascal { get; set; }
+  public lowerType? CamelCase { get; set; }
+  public int X { get; set; }
+  public string? URL { get; set; }
+class otherType
+  public int Value { get; set; }
+## Interface
+## Enum
+enum lowerEnum
+  first
+  second_value
+  THIRD
+## Union
+ERROR InvalidCastException: Unable to cast object of type 'GraphQL.Types.ObjectGraphType' to type 'GraphQL.Types.GraphQLTypeReference'.
+## Argument
+class Query_Find_by_Arguments
+  public string First_name { get; set; }
+  public int? MaxCount { get; set; }

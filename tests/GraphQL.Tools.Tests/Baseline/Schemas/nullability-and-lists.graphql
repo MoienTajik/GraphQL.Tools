@@ -1,0 +1,18 @@
+type Shapes {
+  nullableInt: Int
+  requiredInt: Int!
+  nullableList: [Int]
+  requiredList: [Int]!
+  nullableListOfRequired: [Int!]
+  requiredListOfRequired: [Int!]!
+  nestedList: [[Int]]
+  requiredNestedList: [[Int!]!]!
+  id: ID!
+  optionalId: ID
+  flag: Boolean
+  text: String
+  ratio: Float
+  ids: [ID!]!
+  objects: [Shapes!]!
+  self: Shapes
+}

@@ -1,0 +1,22 @@
+## Class
+class Shapes
+  public int? NullableInt { get; set; }
+  public int RequiredInt { get; set; }
+  public int[]? NullableList { get; set; }
+  public int[] RequiredList { get; set; }
+  public int[]? NullableListOfRequired { get; set; }
+  public int[] RequiredListOfRequired { get; set; }
+  public int[]? NestedList { get; set; }
+  public int[] RequiredNestedList { get; set; }
+  public Guid Id { get; set; }
+  public Guid? OptionalId { get; set; }
+  public bool? Flag { get; set; }
+  public string? Text { get; set; }
+  public float? Ratio { get; set; }
+  public Guid[] Ids { get; set; }
+  public Shapes[] Objects { get; set; }
+  public Shapes? Self { get; set; }
+## Interface
+## Enum
+## Union
+## Argument

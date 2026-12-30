@@ -1,0 +1,26 @@
+## Class
+class Item
+  public Guid Id { get; set; }
+  public string Name { get; set; }
+  public Status Status { get; set; }
+class RootMutation
+  public Item Rename { get; set; }
+class RootQuery
+  public Item? Item { get; set; }
+  public Item[] Items { get; set; }
+class RootSubscription
+  public Item ItemChanged { get; set; }
+## Interface
+## Enum
+enum Status
+  ACTIVE
+  ARCHIVED
+## Union
+## Argument
+class RootMutation_Rename_Arguments
+  public Guid Id { get; set; }
+  public string Name { get; set; }
+class RootQuery_Item_Arguments
+  public Guid Id { get; set; }
+class RootSubscription_ItemChanged_Arguments
+  public Guid? Id { get; set; }

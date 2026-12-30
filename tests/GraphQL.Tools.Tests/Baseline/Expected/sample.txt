@@ -1,0 +1,41 @@
+## Class
+class Droid : Character
+  public int Id { get; set; }
+  public string Name { get; set; }
+  public string? PrimaryFunction { get; set; }
+class EmailIdentity
+  public string Value { get; set; }
+class Human : Character
+  public int Id { get; set; }
+  public string Name { get; set; }
+  public int? TotalCredits { get; set; }
+class PhoneNumberIdentity
+  public float Value { get; set; }
+class Query
+  public Simple GetSimple { get; set; }
+  public Simple Simple { get; set; }
+  public Simple[] Simples { get; set; }
+  public Simple[]? NullableSimples { get; set; }
+  public Identity Identity { get; set; }
+class Simple
+  public bool Bool { get; set; }
+  public int Int32 { get; set; }
+  public float Float { get; set; }
+  public float Double { get; set; }
+  public string String { get; set; }
+## Interface
+interface Character
+  public int Id { get; set; }
+  public string Name { get; set; }
+## Enum
+enum Color
+  RED
+  GREEN
+  BLUE
+## Union
+class Identity
+  public EmailIdentity? EmailIdentity { get; set; }
+  public PhoneNumberIdentity? PhoneNumberIdentity { get; set; }
+## Argument
+class Query_GetSimple_Arguments
+  public string Name { get; set; }

@@ -1,0 +1,22 @@
+scalar DateTime
+
+directive @owner(name: String!) on FIELD_DEFINITION | OBJECT
+
+"""
+A calendar event.
+"""
+type Event @owner(name: "calendar") {
+  "When it starts."
+  startsAt: DateTime!
+  endsAt: DateTime
+  # a plain comment
+  title: String! @deprecated(reason: "use name")
+  name: String!
+  occurrences(from: DateTime!, to: DateTime): [DateTime!]!
+}
+
+enum Visibility {
+  "Everyone"
+  PUBLIC
+  PRIVATE @deprecated
+}

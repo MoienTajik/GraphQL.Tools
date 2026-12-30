@@ -1,0 +1,24 @@
+## Class
+class Person : Node, Named
+  public Guid Id { get; set; }
+  public string Name { get; set; }
+  public string[]? Aliases { get; set; }
+  public Person[] Friends { get; set; }
+class Robot : Node
+  public Guid Id { get; set; }
+  public string? Model { get; set; }
+## Interface
+interface Named
+  public string Name { get; set; }
+  public string[]? Aliases { get; set; }
+interface Node
+  public Guid Id { get; set; }
+## Enum
+## Union
+ERROR InvalidCastException: Unable to cast object of type 'GraphQL.Types.ObjectGraphType' to type 'GraphQL.Types.GraphQLTypeReference'.
+## Argument
+class Person_Aliases_Arguments
+  public int? First { get; set; }
+class Person_Friends_Arguments
+  public int First { get; set; }
+  public Guid? After { get; set; }

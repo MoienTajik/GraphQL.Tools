@@ -1,0 +1,22 @@
+interface Node {
+  id: ID!
+}
+
+interface Named {
+  name: String!
+  aliases(first: Int): [String!]
+}
+
+type Person implements Node & Named {
+  id: ID!
+  name: String!
+  aliases(first: Int): [String!]
+  friends(first: Int!, after: ID): [Person!]!
+}
+
+type Robot implements Node {
+  id: ID!
+  model: String
+}
+
+union Actor = Person | Robot

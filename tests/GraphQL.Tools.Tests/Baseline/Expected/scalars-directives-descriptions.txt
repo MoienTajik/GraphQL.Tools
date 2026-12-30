@@ -1,0 +1,17 @@
+## Class
+class Event
+  public DateTime StartsAt { get; set; }
+  public DateTime? EndsAt { get; set; }
+  public string Title { get; set; }
+  public string Name { get; set; }
+  public DateTime[] Occurrences { get; set; }
+## Interface
+## Enum
+enum Visibility
+  PUBLIC
+  PRIVATE
+## Union
+## Argument
+class Event_Occurrences_Arguments
+  public DateTime From { get; set; }
+  public DateTime? To { get; set; }

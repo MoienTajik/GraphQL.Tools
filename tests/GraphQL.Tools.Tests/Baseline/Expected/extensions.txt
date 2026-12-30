@@ -1,0 +1,13 @@
+## Class
+class Product
+  public Guid Id { get; set; }
+  public string Name { get; set; }
+class Query
+  public int First { get; set; }
+  public Product[] Second { get; set; }
+## Interface
+## Enum
+## Union
+## Argument
+class Query_Second_Arguments
+  public int? Limit { get; set; }

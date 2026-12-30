@@ -1,51 +1,71 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <!-- Roslyn loads generators on .NET Framework (Visual Studio) and .NET (dotnet build), so netstandard2.0 is mandatory. -->
     <TargetFramework>netstandard2.0</TargetFramework>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Package">
+    <Version>2.0.0</Version>
+    <Authors>Moien Tajik</Authors>
+    <Copyright>Moien Tajik</Copyright>
+    <Description>GraphQL.Tools is a GraphQL to C# compiler (code-generator) which turns your GraphQL schema to a set of C# classes, interfaces, and enums.</Description>
     <PackageTags>GraphQL, GraphQL-Compiler, GraphQL-Code-Generator, GraphQL-Source-Generator, Source-Generator</PackageTags>
     <PackageIcon>GraphQL.png</PackageIcon>
-    <Description>GraphQL.Tools is a GraphQL to C# compiler (code-generator) which turns your GraphQL schema to a set of C# classes, interfaces, and enums.</Description>
-    <Copyright>Moien Tajik</Copyright>
-    <Authors>Moien Tajik</Authors>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/MoienTajik/GraphQL.Tools</PackageProjectUrl>
     <RepositoryUrl>https://github.com/MoienTajik/GraphQL.Tools</RepositoryUrl>
-    <IncludeBuildOutput>false</IncludeBuildOutput> <!-- Do not include the generator as a lib dependency -->
-    <Version>1.0.3</Version>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <DebugType>embedded</DebugType>
+
+    <!-- The package only carries the generator: nothing ends up in the consumer's lib folder or dependency graph. -->
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="bin\**" />
-    <EmbeddedResource Remove="bin\**" />
-    <None Remove="bin\**" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
+    <PackageReference Include="PolySharp" PrivateAssets="all" />
+
+    <!-- Generator dependency: shipped next to the generator in the analyzers folder. -->
+    <PackageReference Include="GraphQL-Parser" PrivateAssets="all" GeneratePathProperty="true" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="3.8.0" Pack="false" />
-    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.3.2" PrivateAssets="all" />
-
-    <!-- Generator dependencies -->
-    <PackageReference Include="GraphQL" Version="4.6.0" GeneratePathProperty="true" PrivateAssets="all" />
-    <PackageReference Include="GraphQL-Parser" Version="7.2.0" GeneratePathProperty="true" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.Bcl.HashCode" Version="1.1.0" GeneratePathProperty="true" PrivateAssets="all" />
+    <InternalsVisibleTo Include="GraphQL.Tools.Tests" />
+    <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
+    <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
   </ItemGroup>
 
-  <ItemGroup>
-    <None Remove="bin\Debug\netstandard2.0\\GraphQL.Tools.dll" />
+  <ItemGroup Label="Package content">
+    <None Include="$(TargetPath)" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+    <None Include="$(PKGGraphQL-Parser)/lib/netstandard2.0/GraphQLParser.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+    <None Include="build/GraphQL.Tools.props" Pack="true" PackagePath="build" />
+    <None Include="build/GraphQL.Tools.targets" Pack="true" PackagePath="build" />
+    <None Include="../GraphQL.png" Pack="true" PackagePath="" Visible="false" />
+    <None Include="../../README.md" Pack="true" PackagePath="" Visible="false" />
   </ItemGroup>
 
-  <ItemGroup>
-    <!-- Package the generator in the analyzer directory of the nuget package -->
-    <None Include="$(OutputPath)\$(AssemblyName).dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
-    <None Include="$(PKGGraphQL)\lib\netstandard2.0\GraphQL.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
-    <None Include="$(PKGGraphQL-Parser)\lib\netstandard2.0\GraphQL-Parser.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
-    <None Include="$(PKGMicrosoft_Bcl_HashCode)\lib\netstandard2.0\Microsoft.Bcl.HashCode.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
-    
-    <None Include="..\GraphQL.png">
-      <Pack>True</Pack>
-      <PackagePath></PackagePath>
-    </None>
+  <!--
+    Lets projects that consume the generator through a ProjectReference (OutputItemType="Analyzer")
+    load GraphQL-Parser.dll next to it, the same way the NuGet package does.
+  -->
+  <PropertyGroup>
+    <GetTargetPathDependsOn>$(GetTargetPathDependsOn);GetDependencyTargetPaths</GetTargetPathDependsOn>
+  </PropertyGroup>
 
-    <!-- Package the props file in nuget -->
-    <None Include="GraphQL.Tools.props" Pack="true" PackagePath="build" Visible="false" />
-  </ItemGroup>
+  <Target Name="GetDependencyTargetPaths">
+    <ItemGroup>
+      <TargetPathWithTargetPlatformMoniker Include="$(PKGGraphQL-Parser)/lib/netstandard2.0/GraphQLParser.dll" IncludeRuntimeDependency="false" />
+    </ItemGroup>
+  </Target>
+
 </Project>

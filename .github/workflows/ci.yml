@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    name: Build, test and pack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore GraphQL.Tools.slnx
+
+      - name: Build
+        run: dotnet build GraphQL.Tools.slnx --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test --solution GraphQL.Tools.slnx --configuration Release --no-build
+
+      - name: Run sample
+        run: dotnet run --project samples/Starwars --configuration Release --no-build
+
+      - name: Pack
+        run: dotnet pack src/GraphQL.Tools --configuration Release --no-build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: artifacts/package/release/*.nupkg
+          if-no-files-found: error
+
+  package-smoke-test:
+    name: Package on .NET SDK ${{ matrix.sdk }}
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sdk: 10.0.100
+            channel: 10.0.x
+          - sdk: 11.0.100
+            channel: 11.0.x
+    defaults:
+      run:
+        working-directory: tests/PackageSmokeTest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ matrix.channel }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+          path: artifacts/package/release
+
+      # Hosted runners ship several SDKs, so pin the major version this job is meant to prove.
+      - name: Pin SDK
+        run: |
+          echo '{ "sdk": { "version": "${{ matrix.sdk }}", "rollForward": "latestMinor" } }' > global.json
+          dotnet --version
+
+      - name: Build and run a project that consumes the package
+        run: dotnet run

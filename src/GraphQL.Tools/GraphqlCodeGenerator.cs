@@ -1,60 +1,54 @@
-﻿using GraphQL.Tools.Generator;
-using GraphQL.Tools.Generator.Base;
-using GraphQL.Tools.Generator.Visitors;
+using System.Text;
+using GraphQL.Tools.Emit;
+using GraphQL.Tools.Parsing;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
-using System;
-using System.Collections.Generic;
-using System.Collections.Immutable;
-using System.IO;
-using System.Linq;
-using System.Text;
 
-namespace GraphQL.Tools
+namespace GraphQL.Tools;
+
+/// <summary>
+/// Turns the GraphQL schema files of a project (<c>.gql</c> and <c>.graphql</c>) into C# classes, interfaces and enums.
+/// </summary>
+[Generator(LanguageNames.CSharp)]
+internal sealed class GraphqlCodeGenerator : IIncrementalGenerator
 {
-    [Generator]
-    internal class GraphqlCodeGenerator : ISourceGenerator
+    public const string HintName = "GraphQL.Tools.g.cs";
+
+    /// <summary>The name of the pipeline step that holds one parsed model per schema file.</summary>
+    public const string SchemasTrackingName = "Schemas";
+
+    private static readonly string[] s_schemaExtensions = [".gql", ".graphql"];
+
+    public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        public void Initialize(GeneratorInitializationContext context)
-        {
-        }
-
-        public void Execute(GeneratorExecutionContext context)
-        {
-            var generationContexts = GenerationContext.CreateFrom(context);
-
-            if (generationContexts.Any())
+        var schemas = context.AdditionalTextsProvider
+            .Where(static file => IsSchemaFile(file.Path))
+            .Combine(context.AnalyzerConfigOptionsProvider)
+            .Select(static (input, cancellationToken) =>
             {
-                var namespaces = string.Join(Environment.NewLine, generationContexts.SelectMany(context => context.AdditionalNamespaces));
-                var classBody = string.Join(Environment.NewLine, generationContexts.Select(GenerateGraphQLTypes));
+                var (file, optionsProvider) = input;
+                var options = GenerationOptions.From(optionsProvider.GetOptions(file));
 
-                var classSource = $@"
-{namespaces}
+                return SchemaParser.Parse(file.Path, file.GetText(cancellationToken), options);
+            })
+            .WithTrackingName(SchemasTrackingName);
 
-#nullable enable annotations
-namespace GraphQL.Tools
-{{
-    public partial class Generated
-    {{
-        {classBody}
-    }}
-}}
-";
-
-                context.AddSource(
-                    $"GraphQL.Tools.g.cs",
-                    SourceText.From(classSource, Encoding.UTF8));
-            }
-        }
-
-        private static string GenerateGraphQLTypes(GenerationContext generationContext)
+        context.RegisterSourceOutput(schemas.Collect(), static (context, schemas) =>
         {
-            var generatableTypeProvider = new GeneratableTypeProvider(generationContext.Visitors);
-            ImmutableHashSet<IGeneratableType> generatableTypes = generatableTypeProvider.FromSchemaFilePath(generationContext.GraphqlSchemaFilePath);
+            if (schemas.IsEmpty)
+            {
+                return;
+            }
 
-            IEnumerable<string> generatedTypes = generatableTypes.Select(type => type.ToString());
+            foreach (var diagnostic in schemas.SelectMany(static schema => schema.Diagnostics))
+            {
+                context.ReportDiagnostic(diagnostic.ToDiagnostic());
+            }
 
-            return string.Join(Environment.NewLine, generatedTypes);
-        }
+            context.AddSource(HintName, SourceText.From(SourceWriter.Write(schemas), Encoding.UTF8));
+        });
     }
+
+    private static bool IsSchemaFile(string path) =>
+        s_schemaExtensions.Any(extension => path.EndsWith(extension, StringComparison.OrdinalIgnoreCase));
 }

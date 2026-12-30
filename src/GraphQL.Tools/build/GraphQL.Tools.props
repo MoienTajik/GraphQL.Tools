@@ -1,0 +1,12 @@
+<Project>
+
+  <ItemGroup>
+    <!-- Offers "GraphQL" as a build action in IDEs. -->
+    <AvailableItemName Include="GraphQL" />
+
+    <!-- Exposes the item metadata to the generator as build_metadata.GraphQL.* -->
+    <CompilerVisibleItemMetadata Include="GraphQL" MetadataName="Visitors" />
+    <CompilerVisibleItemMetadata Include="GraphQL" MetadataName="AdditionalNamespaces" />
+  </ItemGroup>
+
+</Project>
