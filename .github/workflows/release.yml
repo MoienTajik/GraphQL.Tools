@@ -1,8 +1,15 @@
 name: Release
 
-# Publishes GraphQL.Tools to nuget.org when a version tag (for example v2.0.0) is pushed.
+# Publishes GraphQL.Tools to nuget.org and creates the GitHub release.
+# Start it from the Actions tab ("Run workflow" on main, with the version to publish) or by pushing a version tag such as v2.0.0.
 # Uses NuGet Trusted Publishing: nuget.org trusts this workflow file, so no API key is stored anywhere.
 on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish, for example 2.0.0 or 2.1.0-rc.1
+        required: true
+        type: string
   push:
     tags:
       - 'v*'
@@ -30,11 +37,36 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Require the tag to be on main
-        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - name: Resolve the version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+              echo "::error::Run this workflow from main, not from $GITHUB_REF_NAME."
+              exit 1
+            fi
+            version="${INPUT_VERSION#v}"
+          else
+            # A pushed tag has to point at a commit that is on main.
+            git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+            version="${GITHUB_REF_NAME#v}"
+          fi
 
-      - name: Read the version from the tag
-        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::'$version' is not a version like 2.0.0 or 2.1.0-rc.1."
+            exit 1
+          fi
+
+          # An existing tag for this version must already point at this commit.
+          tagged="$(git rev-parse --quiet --verify "refs/tags/v$version^{commit}" || true)"
+          if [[ -n "$tagged" && "$tagged" != "$GITHUB_SHA" ]]; then
+            echo "::error::Tag v$version already exists on another commit ($tagged)."
+            exit 1
+          fi
+
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "TAG=v$version" >> "$GITHUB_ENV"
 
       - uses: actions/setup-dotnet@v5
         with:
@@ -63,12 +95,18 @@ jobs:
           user: MoienTajik # the nuget.org profile that owns the package and the trusted publishing policy
 
       - name: Push to nuget.org
-        run: dotnet nuget push "artifacts/package/release/GraphQL.Tools.$VERSION.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json
+        run: dotnet nuget push "artifacts/package/release/GraphQL.Tools.$VERSION.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
 
+      # Creates the tag as well when the workflow was started from the Actions tab.
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          prerelease=""
-          if [[ "$VERSION" == *-* ]]; then prerelease="--prerelease"; fi
-          gh release create "$GITHUB_REF_NAME" "artifacts/package/release/GraphQL.Tools.$VERSION.nupkg" --title "GraphQL.Tools $VERSION" --generate-notes --verify-tag $prerelease
+          package="artifacts/package/release/GraphQL.Tools.$VERSION.nupkg"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$package" --clobber
+          else
+            prerelease=""
+            if [[ "$VERSION" == *-* ]]; then prerelease="--prerelease"; fi
+            gh release create "$TAG" "$package" --target "$GITHUB_SHA" --title "GraphQL.Tools $VERSION" --generate-notes $prerelease
+          fi
