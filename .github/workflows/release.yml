@@ -1,0 +1,74 @@
+name: Release
+
+# Publishes GraphQL.Tools to nuget.org when a version tag (for example v2.0.0) is pushed.
+# Uses NuGet Trusted Publishing: nuget.org trusts this workflow file, so no API key is stored anywhere.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  publish:
+    name: Publish to NuGet
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub release
+      id-token: write # request the OIDC token that nuget.org exchanges for a short-lived API key
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Require the tag to be on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+      - name: Read the version from the tag
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore GraphQL.Tools.slnx
+
+      - name: Build
+        run: dotnet build GraphQL.Tools.slnx --configuration Release --no-restore -p:Version="$VERSION"
+
+      - name: Test
+        run: dotnet test --solution GraphQL.Tools.slnx --configuration Release --no-build
+
+      - name: Pack
+        run: dotnet pack src/GraphQL.Tools --configuration Release --no-build -p:Version="$VERSION"
+
+      - name: Build and run a project that consumes the package
+        working-directory: tests/PackageSmokeTest
+        run: dotnet run -p:GraphQLToolsVersion="$VERSION"
+
+      - name: NuGet login (OIDC to short-lived API key)
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: MoienTajik # the nuget.org profile that owns the package and the trusted publishing policy
+
+      - name: Push to nuget.org
+        run: dotnet nuget push "artifacts/package/release/GraphQL.Tools.$VERSION.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=""
+          if [[ "$VERSION" == *-* ]]; then prerelease="--prerelease"; fi
+          gh release create "$GITHUB_REF_NAME" "artifacts/package/release/GraphQL.Tools.$VERSION.nupkg" --title "GraphQL.Tools $VERSION" --generate-notes --verify-tag $prerelease

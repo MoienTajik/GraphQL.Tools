@@ -249,6 +249,15 @@ You need the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
 
 `tests/PackageSmokeTest` installs the packed NuGet package into a stand-alone project; see its README.
 
+### Releasing
+
+Pushing a version tag on `main` publishes that version to nuget.org and creates a GitHub release:
+
+    git tag v2.0.0
+    git push origin v2.0.0
+
+The `Release` workflow takes the version from the tag, runs the tests and the package smoke test, and publishes with [NuGet Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing), so no API key is stored in the repository.
+
 ## Give a Star! :star:
 
 If you like or use this project, please give it a star. Thanks!
